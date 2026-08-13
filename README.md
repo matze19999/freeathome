@@ -20,6 +20,18 @@ Free@home now appears as an integration in Home Assistant.
 ### HACS
 Install this component in HACS by adding it as a custom repository of the type integration.
 
+### Development deployment
+
+The integration can be deployed from a local checkout to a Home Assistant host over SSH. The deployment creates a timestamped backup, synchronizes the complete `custom_components/freeathome` directory, checks the Home Assistant configuration and restarts Home Assistant by default.
+
+```bash
+cp .deploy.env.example .deploy.env
+# Edit .deploy.env and configure HA_HOST and the authentication method.
+./scripts/deploy.sh
+```
+
+Set `DRY_RUN=1` in `.deploy.env` to preview an rsync deployment without changing remote files. `.deploy.env` is ignored by Git and must not be committed because it can contain credentials. A manual deployment does not change the repository tracked by HACS; a later update from the original repository will replace the deployed files.
+
 ### Youtube
 This is a German tutorial about using Home Assistant for integrating Free@Home and Apple Homekit/Siri. 
 It shows how to install Home Assistant and this integration on a Raspberry Pi. 

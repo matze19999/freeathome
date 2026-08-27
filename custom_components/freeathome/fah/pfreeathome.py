@@ -418,7 +418,7 @@ class Client(slixmpp.ClientXMPP):
 
     async def set_datapoint(self, serialnumber, channel_id, datapoint, command):
         """ Send a command to the sysap   """
-        LOG.info("set_datapoint %s/%s %s %s", serialnumber, channel_id, datapoint, command)
+        LOG.debug("set_datapoint %s/%s %s %s", serialnumber, channel_id, datapoint, command)
 
         name = serialnumber + '/' + channel_id + '/' + datapoint
 
@@ -430,7 +430,7 @@ class Client(slixmpp.ClientXMPP):
 
     async def set_parameter(self, serialnumber, channel_id, parameter, command):
         """ Send a command to the sysap   """
-        LOG.info("set_parameter %s/%s %s %s", serialnumber, channel_id, parameter, command)
+        LOG.debug("set_parameter %s/%s %s %s", serialnumber, channel_id, parameter, command)
 
         name = serialnumber + '/' + channel_id + '/' + parameter
 
@@ -499,10 +499,10 @@ class Client(slixmpp.ClientXMPP):
 
         if my_iq['rpc_query']['method_response']['fault'] is not None:
             fault = my_iq['rpc_query']['method_response']['fault']
-            LOG.info(fault['string'])
+            LOG.warning(fault['string'])
         else:
             result = xml2py(my_iq['rpc_query']['method_response']['params'])
-            LOG.info('method response: %s', result[0])
+            LOG.debug('method response: %s', result[0])
 
     async def pub_sub_callback(self, msg):
         """ Process the device update messages of the sysap   """
@@ -531,7 +531,7 @@ class Client(slixmpp.ClientXMPP):
                         LOG.error('error zlib.decompress ', sys.exc_info()[0])
                     else:
                         if len(unzipped) != length:
-                            LOG.info(
+                            LOG.warning(
                                 "Unexpected uncompressed data length, have=" + str(len(unzipped)) + ", expected=" + str(
                                     length))
                         args[0] = unzipped.decode('utf-8')
@@ -704,7 +704,7 @@ class Client(slixmpp.ClientXMPP):
             LOG.debug('Monitoring parameter ' + serialnumber + '/' + channel_id + '/' + parameter)
             self.monitored_parameters[serialnumber + '/' + channel_id + '/' + parameter] = device
 
-        LOG.info('add device %s  %s %s, datapoints %s, parameters %s', fah_class.__name__, device.lookup_key, display_name, datapoints, parameters)
+        LOG.debug('add device %s  %s %s, datapoints %s, parameters %s', fah_class.__name__, device.lookup_key, display_name, datapoints, parameters)
         return device
 
 
@@ -716,7 +716,7 @@ class Client(slixmpp.ClientXMPP):
 
         if my_iq['rpc_query']['method_response']['fault'] is not None:
             fault = my_iq['rpc_query']['method_response']['fault']
-            LOG.info(fault['string'])
+            LOG.warning(fault['string'])
             return None
 
         args = xml2py(my_iq['rpc_query']['method_response']['params'])
@@ -769,7 +769,7 @@ class Client(slixmpp.ClientXMPP):
                 device_name = device_display_name if device_display_name != '' else device_model
                 device_name = device_name + " (" + device_serialnumber + ")"
 
-                LOG.info('Device: device id %s, name id %s, serialnumber %s, display name %s', device_id, device_name_id, device_serialnumber, device_display_name)
+                LOG.debug('Device: device id %s, name id %s, serialnumber %s, display name %s', device_id, device_name_id, device_serialnumber, device_display_name)
 
                 # Ignore devices from Philips Hue, to avoid circular definitions for users with
                 # emulated_hue enabled.
@@ -843,7 +843,7 @@ class Client(slixmpp.ClientXMPP):
                     # Check if channel matches filter mask
                     channel_mask = int(channel.get("mask"), 16)
                     if not channel_mask & filter_mask:
-                        LOG.info('Ignoring serialnumber %s, channel_id %s, function ID %s since its channel mask %08x does not match device filter mask %08x', device_serialnumber, channel_id, function_id, channel_mask, filter_mask)
+                        LOG.debug('Ignoring serialnumber %s, channel_id %s, function ID %s since its channel mask %08x does not match device filter mask %08x', device_serialnumber, channel_id, function_id, channel_mask, filter_mask)
                         continue
 
                     same_location = channel.get('sameLocation')
@@ -870,10 +870,10 @@ class Client(slixmpp.ClientXMPP):
                         room_suffix = ' (' + roomnames[floor_id][room_id] + ')'
 
                     if room_id == '':
-                        LOG.info('Ignoring serialnumber %s, channel_id %s, function ID %s since it is not assigned to a room', device_serialnumber, channel_id, function_id)
+                        LOG.debug('Ignoring serialnumber %s, channel_id %s, function ID %s since it is not assigned to a room', device_serialnumber, channel_id, function_id)
                         continue
 
-                    LOG.info('Encountered serialnumber %s, channel_id %s, function ID %s', device_serialnumber, channel_id, function_id)
+                    LOG.debug('Encountered serialnumber %s, channel_id %s, function ID %s', device_serialnumber, channel_id, function_id)
                     LOG.debug(get_all_datapoints_as_str(channel))
 
                     # Ask all classes if the current function ID should be handled
@@ -1037,7 +1037,7 @@ class FreeAtHomeSysApp(object):
         """ Wait til connection is made, if failed at first attempt retry until success """
         if self.xmpp is not None:
             while self.xmpp.connect_ready() is False and self.xmpp.connecting_in_error() is False:
-                LOG.info('waiting for connection')
+                LOG.debug('waiting for connection')
                 await asyncio.sleep(1)
             if self.xmpp.connect_in_error is True:
                 return False
